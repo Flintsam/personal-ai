@@ -1,0 +1,10 @@
+{
+  "specialists": {
+    "dummy": {
+      "folder": "specialists/dummy",
+      "start_timeout_s": 10.0,
+      "load_timeout_s": 10.0,
+      "stop_timeout_s": 5.0
+    }
+  }
+}
