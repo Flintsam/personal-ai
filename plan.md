@@ -90,10 +90,11 @@
   - `STATE.md` (updated)
 - **Acceptance criteria:**
   - Plain functions with *why*-comments; HTTP requests via `httpx` disable system proxies (`trust_env=False`).
-  - `start`: checks port availability first (failing clearly if in use, without `SO_REUSEADDR` on Windows); spawns specialist with `sys.executable` from the specialist's own folder; records PID and `psutil` process create time in `logs/running.json`; waits for `/status` with matching `name`, sends `POST /load` (`X-Local-Client: 1`), and waits for `"ready"`; kills process tree and reports clearly on timeout or early exit.
+  - `start`: refuses, with a clear error, if any other registered specialist is running (only `switch` replaces it); checks port availability first (failing clearly if in use, without `SO_REUSEADDR` on Windows); spawns specialist with `sys.executable` from the specialist's own folder; creates `logs/`, `memory/`, and `knowledge/` at runtime if missing; records PID and `psutil` process create time in `logs/running.json`; waits for `/status` with matching `name`, sends `POST /load` (`X-Local-Client: 1`), and waits for `"ready"`; kills process tree and reports clearly on timeout or early exit.
   - `stop`: checks PID + create time in `logs/running.json` (never kills a PID whose create time differs); sends `POST /shutdown`, waits up to timeout, then force-kills the entire process tree via `psutil` (handling Windows `.venv` `python.exe` wrapper -> child `python.exe`); returns only after the port is confirmed free.
   - `switch`: runs `stop_all`, then `start` on target; aborts without starting if any running specialist fails to stop.
-  - `stop_all` and `status` work cleanly from both Python API and CLI invocations across separate processes.
+  - `stop_all` and `status`: work cleanly from both Python API and CLI invocations across separate processes, and do not rely only on `logs/running.json` — also check each registered specialist's port; if it answers `/status` with that name, treat it as running and (`stop_all`) stop it via `/shutdown`, reporting failure if it cannot be stopped.
+  - Resilience: a missing or corrupt `logs/running.json` must not crash the launcher; `logs/`, `memory/`, and `knowledge/` are created at runtime if missing.
   - Passes Python syntax and import checks.
 - **Rough size:** Medium–Large (~250–350 lines).
 
@@ -109,7 +110,7 @@
   - `tests/check_on_laptop.py` (new)
   - `STATE.md` (updated)
 - **Acceptance criteria:**
-  - `pytest` tests cover: full HTTP contract compliance, `start`/`stop`/`switch`/`stop_all`, port-already-in-use failure, `DUMMY_NEVER_READY` timeout + cleanup, `DUMMY_IGNORE_SHUTDOWN` force-kill fallback, and stale `logs/running.json` (mismatched create time is not killed).
+  - `pytest` tests cover: full HTTP contract compliance, `start`/`stop`/`switch`/`stop_all`, `start` refusing when another registered specialist is running, port-based `/status` discovery & `/shutdown` in `status`/`stop_all` (even without `running.json`), missing/corrupt `running.json` resilience, runtime creation of `logs/`/`memory/`/`knowledge/`, port-already-in-use failure, `DUMMY_NEVER_READY` timeout + cleanup, `DUMMY_IGNORE_SHUTDOWN` force-kill fallback, and stale `logs/running.json` (mismatched create time is not killed).
   - `tests/check_on_laptop.py` uses `psutil` to verify processes, memory, and port are released after `stop` and after force-kill (`DUMMY_IGNORE_SHUTDOWN`), and writes `report.txt` containing no usernames or full filesystem paths.
   - Only Python syntax and import checks are run (`pytest` and `tests/check_on_laptop.py` are not run until instructed).
 - **Rough size:** Medium–Large (~300–420 lines).
