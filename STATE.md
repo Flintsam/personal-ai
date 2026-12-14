@@ -1,10 +1,11 @@
 # State — personal-ai (Phase 1: Foundation)
 
 ## Done
-- Part 1: Installed GitHub CLI (`gh`), authenticated as `Flintsam`, initialized `C:\dev\personal-ai` on branch `main` with repo-local GitHub noreply email, created `.venv`, added `.gitignore`, created public GitHub repo `personal-ai`, and pushed `plan.md` and `STATE.md`.
+- Part 1 (`main`): Installed GitHub CLI (`gh`), authenticated as `Flintsam`, initialized `C:\dev\personal-ai` on branch `main` with repo-local GitHub noreply email, created `.venv`, added `.gitignore`, created public GitHub repo `personal-ai`, and pushed `plan.md` and `STATE.md`.
+- Part 2 (`phase1-part2`): Created directory skeleton (`base/`, `specialists/dummy/`, `shared/`, `tests/`, `logs/`, `specialists/dummy/memory/`, `specialists/dummy/knowledge/`), pinned and installed `requirements.txt` into `.venv`, and authored `shared/contract.md`.
 
 ## Next
-- Part 2 (`phase1-part2`): Create directory skeleton (`base/`, `specialists/dummy/`, `shared/`, `tests/`, `logs/`), pin dependencies in `requirements.txt` and install into `.venv`, and write `shared/contract.md`.
+- Part 3 (`phase1-part3`): Implement `specialists/dummy/config.json` and `specialists/dummy/server.py` per `shared/contract.md`.
 
 ## Known Issues
 - None.
