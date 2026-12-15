@@ -1,116 +1,89 @@
-# Phase 1 (Foundation) Implementation Plan — `personal-ai`
+# Phase 2 Plan — Cloud brain (shared OpenRouter client)
 
-**Target workspace:** `C:\dev\personal-ai`  
-**Environment:** Windows laptop (Python 3.12.10, Git 2.55.0)  
-**Workflow rules:**
-- Implement one approved part at a time.
-- Part 1 initializes `main`; Parts 2–5 each run on branch `phase1-partN` branched from `main` after the prior part is approved and merged.
-- Only syntax and import checks are run during implementation (`pytest` and `tests/check_on_laptop.py` are not run automatically).
-- Every part ends by updating `STATE.md`, committing, pushing, reporting the branch name, and stopping for approval.
-- Never commit `.env` files, keys, secrets, or personal data (including personal email addresses).
+Each part is implemented on its own branch (`phase2-part1`, `phase2-part2`, ...), verified with `py_compile` / import checks only (no `pytest`, `tests/check_on_laptop.py`, or `tests/check_llm_live.py` run by the agent), and merged to `main` only after Shourya's sign-off.
 
 ---
 
-## Part 1: System Setup, Git/GitHub Initialization, and `.gitignore`
-- **Goal:** Install the missing GitHub CLI, create the isolated project directory `C:\dev\personal-ai`, authenticate with GitHub, initialize the `main` branch with a repo-local GitHub noreply email, create `.venv`, create the public `personal-ai` GitHub repository, and push the initial commit containing `.gitignore` (followed by `plan.md` and initial `STATE.md`).
+## Part 1 — Housekeeping and `display_name`
+
+- **Goal:** Clean up old absolute path references, verify/repair `.venv` after the folder move, and add an optional human-readable `display_name` field to specialist `config.json` and `/status` (and `/load`) responses while keeping `name` as the internal id.
 - **Files touched:**
-  - `C:\dev\personal-ai\.gitignore` (new)
-  - `C:\dev\personal-ai\plan.md` (new — copy of this approved plan)
-  - `C:\dev\personal-ai\STATE.md` (new — initial phase state)
-  - `C:\dev\personal-ai\.venv\` (local virtual environment, gitignored)
-- **Actions:**
-  1. Install GitHub CLI (`GitHub.cli`) using `winget` (after explicit confirmation).
-  2. Create `C:\dev\personal-ai`.
-  3. Run `gh auth login --web` and guide you through the browser sign-in flow.
-  4. Run `git init -b main` inside `C:\dev\personal-ai` and configure repo-local `user.name` and `user.email` using your GitHub noreply address (`<id>+<username>@users.noreply.github.com`).
-  5. Create Python virtual environment `.venv` (`python -m venv .venv`).
-  6. Create `.gitignore` with: `.env`, `.venv/`, `venv/`, `__pycache__/`, `.pytest_cache/`, `logs/`, `report.txt`, `specialists/*/memory/`, `specialists/*/knowledge/`.
-  7. Create the public GitHub repository `personal-ai` via `gh repo create`, push the first commit containing `.gitignore`, then commit and push `plan.md` and initial `STATE.md`.
+  - `P1_plan.md`
+  - `STATE.md`
+  - `shared/contract.md`
+  - `specialists/dummy/config.json`
+  - `specialists/dummy/server.py`
+  - `tests/test_contract.py`
+  - `plan.md`
 - **Acceptance criteria:**
-  - `gh --version` and `gh auth status` succeed.
-  - `C:\dev\personal-ai\.git` exists on branch `main` with repo-local noreply `user.email`.
-  - `.venv` exists locally.
-  - Public GitHub repo `personal-ai` exists, its URL is shared, and its initial commit on `main` contains `.gitignore`.
-- **Rough size:** Small (setup commands + 3 small markdown/ignore files, ~60 lines total).
+  - Every `C:\dev\personal-ai` mention in `P1_plan.md` and `STATE.md` is replaced with `<project root>`, with `git grep -n "dev\\personal-ai"` returning no matches.
+  - `.venv\Scripts\python.exe --version` succeeds (or `.venv` is recreated and `requirements.txt` reinstalled if broken).
+  - `specialists/dummy/config.json` has `"display_name": "Dummy"`.
+  - `specialists/dummy/server.py` defines `resolve_display_name(config: dict) -> str` (defaulting to `"name"` when `"display_name"` is missing, empty, or not a string) and includes `"display_name"` next to `"name"` in `/status` (and `/load`).
+  - `shared/contract.md` documents `display_name` in config keys and `/status` / `/load` response examples.
+  - `tests/test_contract.py` updates only the affected assertions and adds a small test for `resolve_display_name` (present, missing, empty, non-string).
+- **Rough size:** Small (~40–60 lines changed across existing files, plus venv check).
 
 ---
 
-## Part 2: Directory Skeleton, Pinned Dependencies, and `shared/contract.md`
-- **Goal:** Create the repository layout (`base/`, `specialists/dummy/`, `shared/`, `tests/`, `logs/`), pin exact dependency versions in `requirements.txt` and install them into `.venv`, and author `shared/contract.md` as the single source of truth for the specialist HTTP protocol, error envelope, local security boundary, folder isolation, and logging rules.
-- **Branch:** `phase1-part2` (from `main`)
+## Part 2 — LLM core in `shared/llm/`
+
+- **Goal:** Implement the shared OpenRouter client package (`shared/llm/`) with typed errors, config loading, env/keyring API key lookup, UTC-day atomic request budget tracking, retry/backoff, and privacy-safe logging.
 - **Files touched:**
-  - `requirements.txt` (new — exact `==` pins for `fastapi`, `uvicorn`, `pydantic`, `httpx`, `psutil`, `pytest`)
-  - `shared/contract.md` (new)
-  - `base/__init__.py` (new)
-  - `specialists/__init__.py` (new)
-  - `specialists/dummy/__init__.py` (new)
-  - Local runtime/gitignored directories created on disk: `logs/`, `specialists/dummy/memory/`, `specialists/dummy/knowledge/`
-  - `STATE.md` (updated)
+  - `shared/__init__.py` (if missing)
+  - `shared/llm/__init__.py` (new)
+  - `shared/llm/errors.py` (new)
+  - `shared/llm/config.py` (new)
+  - `shared/llm/budget.py` (new)
+  - `shared/llm/client.py` (new)
+  - `base/llm_config.json.example` (new)
+  - `requirements.txt` (edit: add `keyring==25.7.0`)
+  - `.gitignore` (edit: add `llm_config.json` and `usage.json`)
 - **Acceptance criteria:**
-  - `requirements.txt` contains exact `==` version pins for `fastapi`, `uvicorn`, `pydantic`, `httpx`, `psutil`, and `pytest`, installed cleanly inside `.venv`.
-  - `shared/contract.md` completely and unambiguously specifies:
-    - `GET /status` -> `{"name": str, "state": "loading"|"ready"|"busy", "model": str}`
-    - `POST /load` -> returns current status immediately, loads in background, idempotent (safe to call twice), `"loading"` until finished
-    - `POST /chat` -> `{"message": non-empty str, "context": [{"type": str, "text": str, "untrusted": true}]}` (context optional) -> `{"reply": str}`; context treated strictly as untrusted data; items where `untrusted` is not `true` rejected
-    - `POST /shutdown` -> `{"ok": true}`, then process exits
-    - Unified error format `{"error": {"code": str, "message": str}}` across all errors (including FastAPI 404 and 422 validation errors) with codes `bad_request` (400/422), `forbidden` (403), `not_found` (404), `not_ready` (409), `busy` (409), `internal` (500)
-    - `X-Local-Client: 1` header required on every `POST` (else 403 `forbidden`)
-    - `127.0.0.1`-only binding
-    - Specialist folder layout (`server.py`, `config.json` with `name`/`model`/`port`, `memory/`, `knowledge/`), running from own folder with no cross-specialist folder reads
-    - Logging to `logs/<name>.log` with zero message or context text logged, and no secrets in `config.json`
-- **Rough size:** Small–Medium (~180–240 lines across `requirements.txt`, `shared/contract.md`, and package files).
+  - `errors.py` defines `LLMError` and subclasses `ConfigError`, `MissingKeyError`, `AuthError`, `CreditsError`, `RateLimitError`, `ServerError`, `LLMTimeout`, `LLMUnavailable`, `BadReplyError`, `BudgetExceeded`, each with its `kind` string.
+  - `config.py` loads `llm_config.json` (raising clear `ConfigError` on missing/invalid config) with all required fields (`daily_request_budget` default 20, no secrets, no hard-coded model ids) and resolves the API key from `api_key_env` or optional lazy `keyring.get_password`, raising `MissingKeyError` before any network call if absent.
+  - `budget.py` implements thread-safe `DailyBudget(path, limit, now=...)` with UTC day rollover, atomic write (`os.replace`), resilient handling of missing/corrupt `usage.json`, and `remaining()`, `check()`, `record()`.
+  - `client.py` implements `LLMResult` and `LLMClient` with `complete()` (raises typed errors) and `safe_complete()` (never raises; returns `LLMResult(ok=False, ...)`).
+  - HTTP behavior: `POST {base_url}/chat/completions` with `models` (up to `max_models_per_request`), `trust_env=True`, 401/403 -> `AuthError`, 402 -> `CreditsError`, 429/5xx -> retry up to `max_retries` with exponential backoff + jitter (honoring `Retry-After` capped at `backoff_max_s`), timeouts -> `LLMTimeout`, connect/DNS errors -> `LLMUnavailable`, invalid/error-200 replies -> `BadReplyError`.
+  - Budget is checked before every HTTP attempt (including retries) and recorded for every attempt that reaches the server (including HTTP responses and read timeouts, excluding pure connect failures).
+  - Logger `"llm"` logs only metadata (model used, HTTP status, latency, token counts, retry number) with no handlers configured and never logs prompts, replies, headers, or keys.
+  - `python -m py_compile` and `python -c "import shared.llm"` succeed.
+- **Rough size:** Medium (~350–450 lines across 5 new Python modules + config/gitignore/requirements).
 
 ---
 
-## Part 3: Dummy Specialist (`specialists/dummy`)
-- **Goal:** Implement the `dummy` FastAPI specialist adhering strictly to `shared/contract.md` on port `8701` with fake replies, no AI model, deterministic test environment variables, and compliant logging.
-- **Branch:** `phase1-part3` (from `main`)
+## Part 3 — Untrusted-data wrapper, `FakeLLM`, and pytest tests
+
+- **Goal:** Add prompt-injection boundary wrapping for untrusted context items, an in-memory `FakeLLM` test double, and comprehensive offline `pytest` suites using `httpx.MockTransport`.
 - **Files touched:**
-  - `specialists/dummy/config.json` (new — `name: "dummy"`, `model: "dummy"`, `port: 8701`)
-  - `specialists/dummy/server.py` (new)
-  - `STATE.md` (updated)
+  - `shared/llm/untrusted.py` (new)
+  - `shared/llm/fake.py` (new)
+  - `shared/llm/__init__.py` (edit: export new helpers)
+  - `tests/test_llm_client.py` (new)
+  - `tests/test_llm_budget.py` (new)
+  - `tests/test_llm_untrusted.py` (new)
 - **Acceptance criteria:**
-  - Small plain functions, no framework beyond FastAPI, with comments explaining *why*.
-  - `server.py` reads `config.json` from its own working folder and binds `127.0.0.1` on the configured port (`8701`).
-  - Implements `GET /status`, `POST /load`, `POST /chat`, `POST /shutdown`, `X-Local-Client: 1` enforcement on all `POST` endpoints, and uniform `{"error": {"code", "message"}}` responses for 400/422 (`bad_request`), 403 (`forbidden`), 404 (`not_found`), 409 (`not_ready` / `busy`), and 500 (`internal`).
-  - Rejects `POST /chat` with empty/whitespace `message` or any `context` item where `untrusted` is not `true`; quotes/acknowledges context safely without treating it as instructions.
-  - Supports test env vars: `DUMMY_LOAD_DELAY_S`, `DUMMY_NEVER_READY`, `DUMMY_IGNORE_SHUTDOWN`.
-  - Logs lifecycle/request metadata to `logs/dummy.log` without ever logging `message` or `context` text.
-  - Passes Python syntax and import checks (`python -m py_compile` and module import check).
-- **Rough size:** Medium (~180–240 lines).
+  - `wrap_untrusted(items, max_chars_per_item=4000) -> str` returns `""` for empty lists; otherwise prefixes a fixed DATA-never-instructions warning and wraps each item in per-call random-id delimiters (`<<<DATA type=... id=...>>> ... <<<END DATA id=...>>>`) with neutralized internal delimiters, sanitized `type`, and truncated text.
+  - `FakeLLM` matches `LLMClient`'s `complete`/`safe_complete` interface, consumes scripted outcomes in order (repeating the last), supports all failure kinds and fallback success, and records call counts with no network use.
+  - `tests/test_llm_client.py` covers `MockTransport` scenarios (success, fallback, 401/403, 402, 429 retry + exhausted, 5xx exhausted, timeout, connect error, malformed JSON, missing `choices`, HTTP 200 error object, `Retry-After` cap, `safe_complete`, missing key, key/prompt/reply absence from exceptions and `caplog` logs) and `FakeLLM` failure kinds.
+  - `tests/test_llm_budget.py` covers per-attempt counting (including retries), `BudgetExceeded` refusal without HTTP call, UTC day rollover, corrupt file recovery, and atomic write leaving no temp file.
+  - `tests/test_llm_untrusted.py` covers delimiters, per-call random ids, forged end-marker neutralization, truncation, and `type` sanitization.
+  - All new files pass `py_compile` and import checks.
+- **Rough size:** Medium (~300–400 lines across 2 modules and 3 test files).
 
 ---
 
-## Part 4: Specialist Registry and Process Launcher (`specialists.json` & `base/launcher.py`)
-- **Goal:** Build the AI-free specialist registry and cross-platform (Windows + Linux) process launcher supporting `start`, `stop`, `switch`, `stop_all`, and `status`, with safe process-tree cleanup and `logs/running.json` tracking.
-- **Branch:** `phase1-part4` (from `main`)
-- **Files touched:**
-  - `specialists.json` (new — folder and timeouts per specialist; port comes only from each specialist's `config.json`)
-  - `base/launcher.py` (new — library functions + CLI)
-  - `STATE.md` (updated)
-- **Acceptance criteria:**
-  - Plain functions with *why*-comments; HTTP requests via `httpx` disable system proxies (`trust_env=False`).
-  - `start`: refuses, with a clear error, if any other registered specialist is running (only `switch` replaces it); checks port availability first (failing clearly if in use, without `SO_REUSEADDR` on Windows); spawns specialist with `sys.executable` from the specialist's own folder; creates `logs/`, `memory/`, and `knowledge/` at runtime if missing; records PID and `psutil` process create time in `logs/running.json`; waits for `/status` with matching `name`, sends `POST /load` (`X-Local-Client: 1`), and waits for `"ready"`; kills process tree and reports clearly on timeout or early exit.
-  - `stop`: checks PID + create time in `logs/running.json` (never kills a PID whose create time differs); sends `POST /shutdown`, waits up to timeout, then force-kills the entire process tree via `psutil` (handling Windows `.venv` `python.exe` wrapper -> child `python.exe`); returns only after the port is confirmed free.
-  - `switch`: runs `stop_all`, then `start` on target; aborts without starting if any running specialist fails to stop.
-  - `stop_all` and `status`: work cleanly from both Python API and CLI invocations across separate processes, and do not rely only on `logs/running.json` — also check each registered specialist's port; if it answers `/status` with that name, treat it as running and (`stop_all`) stop it via `/shutdown`, reporting failure if it cannot be stopped.
-  - Resilience: a missing or corrupt `logs/running.json` must not crash the launcher; `logs/`, `memory/`, and `knowledge/` are created at runtime if missing.
-  - Passes Python syntax and import checks.
-- **Rough size:** Medium–Large (~250–350 lines).
+## Part 4 — Live check, setup doc, and final state
 
----
-
-## Part 5: Automated Test Suite (`tests/`) and Laptop Resource Check (`tests/check_on_laptop.py`)
-- **Goal:** Implement the `pytest` verification suite covering the HTTP contract, launcher lifecycle, and edge/failure modes, plus `tests/check_on_laptop.py` for end-to-end laptop process/memory/port release verification (written without executing `pytest` or the laptop check).
-- **Branch:** `phase1-part5` (from `main`)
+- **Goal:** Provide a user-runnable live verification script (`tests/check_llm_live.py`), beginner-friendly OpenRouter setup documentation, real `:free` model ids (or `openrouter/free` fallback) in `base/llm_config.json.example`, and an updated `STATE.md`.
 - **Files touched:**
-  - `tests/__init__.py` (new, if needed)
-  - `tests/test_contract.py` (new)
-  - `tests/test_launcher.py` (new)
-  - `tests/check_on_laptop.py` (new)
-  - `STATE.md` (updated)
+  - `tests/check_llm_live.py` (new)
+  - `docs/SETUP_OPENROUTER.md` (new)
+  - `base/llm_config.json.example` (edit)
+  - `STATE.md` (edit)
 - **Acceptance criteria:**
-  - `pytest` tests cover: full HTTP contract compliance, `start`/`stop`/`switch`/`stop_all`, `start` refusing when another registered specialist is running, port-based `/status` discovery & `/shutdown` in `status`/`stop_all` (even without `running.json`), missing/corrupt `running.json` resilience, runtime creation of `logs/`/`memory/`/`knowledge/`, port-already-in-use failure, `DUMMY_NEVER_READY` timeout + cleanup, `DUMMY_IGNORE_SHUTDOWN` force-kill fallback, and stale `logs/running.json` (mismatched create time is not killed).
-  - `tests/check_on_laptop.py` uses `psutil` to verify processes, memory, and port are released after `stop` and after force-kill (`DUMMY_IGNORE_SHUTDOWN`), and writes `report.txt` containing no usernames or full filesystem paths.
-  - Only Python syntax and import checks are run (`pytest` and `tests/check_on_laptop.py` are not run until instructed).
-- **Rough size:** Medium–Large (~300–420 lines).
+  - `base/llm_config.json.example` contains 3 current `:free` text chat model ids (with large context) plus `openrouter/free` last, or only `openrouter/free` if live model lookup is unavailable.
+  - `docs/SETUP_OPENROUTER.md` explains account creation, per-component API key creation, persistent Windows `setx` env var setup (and optional `keyring`), copying/editing `base/llm_config.json`, OpenRouter `:free` limits (20/min, 50/day per account, UTC midnight reset, failed attempts count, negative balance blocks free requests), never committing keys, and running `python tests/check_llm_live.py`.
+  - `tests/check_llm_live.py` reads `base/llm_config.json`, uses a temporary usage file, makes at most 3 real requests (normal tiny request, invalid-first-model fallback check, budget count check + zero-network `BudgetExceeded` check), never prints keys/prompts/replies/usernames/full paths, handles missing key/config cleanly without traceback, and writes `report.txt`.
+  - `STATE.md` marks Phase 2 done, documents how to use `LLMClient`, `safe_complete`, `FakeLLM`, and `wrap_untrusted`, and leaves Known Issues unchanged.
+- **Rough size:** Small-Medium (~150–200 lines across script, doc, example config, and state).
