@@ -18,6 +18,8 @@ from shared.llm.errors import (
     RateLimitError,
     ServerError,
 )
+from shared.llm.fake import FakeLLM
+from shared.llm.untrusted import wrap_untrusted
 
 __all__ = [
     "AuthError",
@@ -26,6 +28,7 @@ __all__ = [
     "ConfigError",
     "CreditsError",
     "DailyBudget",
+    "FakeLLM",
     "LLMClient",
     "LLMConfig",
     "LLMError",
@@ -37,4 +40,5 @@ __all__ = [
     "ServerError",
     "load_config",
     "resolve_api_key",
+    "wrap_untrusted",
 ]

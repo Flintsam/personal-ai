@@ -10,13 +10,13 @@
 - Phase 2, Part 1 (`phase2-part1`):
   - Renamed Phase 1 plan to `P1_plan.md`, added `plan.md`, replaced `<project root>` references, verified `.venv`, added specialist `display_name`.
 - Phase 2, Part 2 (`phase2-part2`, branched from `phase2-part1`):
-  - Added `shared/__init__.py` and `shared/llm/` (`__init__.py`, `errors.py`, `config.py`, `budget.py`, `client.py`).
-  - Added `keyring==25.7.0` to `requirements.txt` and `llm_config.json`, `usage.json` to `.gitignore`.
-  - Added `base/llm_config.json.example` with `"openrouter/free"` placeholder model list (live `:free` ids deferred to Part 4).
-  - Verified with `py_compile` and `import shared.llm` (`pytest` not run per rules; `pip install` not run for optional `keyring`).
+  - Added `shared/__init__.py` and `shared/llm/` (`__init__.py`, `errors.py`, `config.py`, `budget.py`, `client.py`), `requirements.txt` (`keyring==25.7.0`), `.gitignore` (`llm_config.json`, `usage.json`), and `base/llm_config.json.example`.
+- Phase 2, Part 3 (`phase2-part3`, branched from `phase2-part2`):
+  - Added `shared/llm/untrusted.py` (`wrap_untrusted`), `shared/llm/fake.py` (`FakeLLM`), and updated `shared/llm/__init__.py`.
+  - Added offline unit tests: `tests/test_llm_client.py`, `tests/test_llm_budget.py`, `tests/test_llm_untrusted.py`.
+  - Verified with `py_compile` and module import checks (`pytest` not run per rules).
 
 ## Next
-- Phase 2, Part 3 (`phase2-part3`, branched from `phase2-part2`): `shared/llm/untrusted.py`, `shared/llm/fake.py`, and offline `pytest` suite (`tests/test_llm_client.py`, `tests/test_llm_budget.py`, `tests/test_llm_untrusted.py`).
 - Phase 2, Part 4 (`phase2-part4`, branched from `phase2-part3`): `tests/check_llm_live.py`, `docs/SETUP_OPENROUTER.md`, live `:free` model ids in `base/llm_config.json.example`.
 
 ## Known Issues
