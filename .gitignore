@@ -7,3 +7,5 @@ logs/
 report.txt
 specialists/*/memory/
 specialists/*/knowledge/
+llm_config.json
+usage.json
