@@ -3,12 +3,18 @@
 from __future__ import annotations
 
 import platform
+import sys
 import time
 from pathlib import Path
 
 import psutil
 
-from base import launcher
+# Why: running "python tests/check_on_laptop.py" puts tests/ (not the repo root) on
+# sys.path, so "import base" would fail. Adding the repo root makes both that and
+# "python -m tests.check_on_laptop" work.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from base import launcher  # noqa: E402  (must come after the sys.path line above)
 
 REPORT_PATH = Path(__file__).resolve().parents[1] / "report.txt"
 

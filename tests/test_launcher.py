@@ -42,6 +42,8 @@ def test_start_status_stop_and_switch() -> None:
 
     stopped = launcher.stop("dummy")
     assert stopped["stopped"] is True
+    # Why: a normal stop must succeed via the polite /shutdown, not the force-kill fallback.
+    assert stopped["forced"] is False
     assert launcher._is_port_free(8701)
     assert launcher.status()["dummy"]["running"] is False
 
