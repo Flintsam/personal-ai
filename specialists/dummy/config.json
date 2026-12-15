@@ -1,5 +1,6 @@
 {
   "name": "dummy",
+  "display_name": "Dummy",
   "model": "dummy",
   "port": 8701
 }

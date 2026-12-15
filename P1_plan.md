@@ -1,6 +1,6 @@
 # Phase 1 (Foundation) Implementation Plan — `personal-ai`
 
-**Target workspace:** `C:\dev\personal-ai`  
+**Target workspace:** `<project root>`  
 **Environment:** Windows laptop (Python 3.12.10, Git 2.55.0)  
 **Workflow rules:**
 - Implement one approved part at a time.
@@ -12,23 +12,23 @@
 ---
 
 ## Part 1: System Setup, Git/GitHub Initialization, and `.gitignore`
-- **Goal:** Install the missing GitHub CLI, create the isolated project directory `C:\dev\personal-ai`, authenticate with GitHub, initialize the `main` branch with a repo-local GitHub noreply email, create `.venv`, create the public `personal-ai` GitHub repository, and push the initial commit containing `.gitignore` (followed by `plan.md` and initial `STATE.md`).
+- **Goal:** Install the missing GitHub CLI, create the isolated project directory `<project root>`, authenticate with GitHub, initialize the `main` branch with a repo-local GitHub noreply email, create `.venv`, create the public `personal-ai` GitHub repository, and push the initial commit containing `.gitignore` (followed by `plan.md` and initial `STATE.md`).
 - **Files touched:**
-  - `C:\dev\personal-ai\.gitignore` (new)
-  - `C:\dev\personal-ai\plan.md` (new — copy of this approved plan)
-  - `C:\dev\personal-ai\STATE.md` (new — initial phase state)
-  - `C:\dev\personal-ai\.venv\` (local virtual environment, gitignored)
+  - `<project root>\.gitignore` (new)
+  - `<project root>\plan.md` (new — copy of this approved plan)
+  - `<project root>\STATE.md` (new — initial phase state)
+  - `<project root>\.venv\` (local virtual environment, gitignored)
 - **Actions:**
   1. Install GitHub CLI (`GitHub.cli`) using `winget` (after explicit confirmation).
-  2. Create `C:\dev\personal-ai`.
+  2. Create `<project root>`.
   3. Run `gh auth login --web` and guide you through the browser sign-in flow.
-  4. Run `git init -b main` inside `C:\dev\personal-ai` and configure repo-local `user.name` and `user.email` using your GitHub noreply address (`<id>+<username>@users.noreply.github.com`).
+  4. Run `git init -b main` inside `<project root>` and configure repo-local `user.name` and `user.email` using your GitHub noreply address (`<id>+<username>@users.noreply.github.com`).
   5. Create Python virtual environment `.venv` (`python -m venv .venv`).
   6. Create `.gitignore` with: `.env`, `.venv/`, `venv/`, `__pycache__/`, `.pytest_cache/`, `logs/`, `report.txt`, `specialists/*/memory/`, `specialists/*/knowledge/`.
   7. Create the public GitHub repository `personal-ai` via `gh repo create`, push the first commit containing `.gitignore`, then commit and push `plan.md` and initial `STATE.md`.
 - **Acceptance criteria:**
   - `gh --version` and `gh auth status` succeed.
-  - `C:\dev\personal-ai\.git` exists on branch `main` with repo-local noreply `user.email`.
+  - `<project root>\.git` exists on branch `main` with repo-local noreply `user.email`.
   - `.venv` exists locally.
   - Public GitHub repo `personal-ai` exists, its URL is shared, and its initial commit on `main` contains `.gitignore`.
 - **Rough size:** Small (setup commands + 3 small markdown/ignore files, ~60 lines total).

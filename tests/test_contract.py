@@ -40,7 +40,19 @@ def test_status_schema_without_local_header() -> None:
     client = TestClient(server.app)
     resp = client.get("/status")
     assert resp.status_code == 200
-    assert resp.json() == {"name": "dummy", "state": "loading", "model": "dummy"}
+    assert resp.json() == {
+        "name": "dummy",
+        "display_name": "Dummy",
+        "state": "loading",
+        "model": "dummy",
+    }
+
+
+def test_resolve_display_name() -> None:
+    assert server.resolve_display_name({"name": "dummy", "display_name": "Dummy"}) == "Dummy"
+    assert server.resolve_display_name({"name": "dummy"}) == "dummy"
+    assert server.resolve_display_name({"name": "dummy", "display_name": ""}) == "dummy"
+    assert server.resolve_display_name({"name": "dummy", "display_name": 123}) == "dummy"
 
 
 def test_post_requires_local_client_header() -> None:

@@ -17,7 +17,8 @@ This document is the single source of truth for all specialist services and the 
 Each specialist lives under `specialists/<name>/` and contains:
 - `server.py` — FastAPI entrypoint; MUST be launched with its working directory set to its own specialist folder (`specialists/<name>/`).
 - `config.json` — JSON object with required keys:
-  - `"name"`: `str` (must match folder/registry name)
+  - `"name"`: `str` (internal id; must match folder/registry name)
+  - `"display_name"`: optional `str` (human-readable name; defaults to `"name"` when missing, empty, or not a string)
   - `"model"`: `str` (model identifier, or `"dummy"`)
   - `"port"`: `int` (single source of truth for the specialist's port)
   - **No secrets** (API keys, tokens, passwords) may ever be stored in `config.json`.
@@ -42,6 +43,7 @@ Returns the current specialist status. Does **not** require `X-Local-Client`.
   ```json
   {
     "name": "dummy",
+    "display_name": "Dummy",
     "state": "loading" | "ready" | "busy",
     "model": "dummy"
   }
@@ -58,6 +60,7 @@ Triggers asynchronous model/resource loading and returns **immediately** without
   ```json
   {
     "name": "dummy",
+    "display_name": "Dummy",
     "state": "loading" | "ready" | "busy",
     "model": "dummy"
   }

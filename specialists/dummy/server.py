@@ -123,12 +123,21 @@ def error_response(status_code: int, code: str, message: str) -> JSONResponse:
     )
 
 
+def resolve_display_name(config: dict) -> str:
+    """Return human-readable display_name, falling back to internal name."""
+    display_name = config.get("display_name")
+    if isinstance(display_name, str) and display_name.strip():
+        return display_name.strip()
+    return config["name"]
+
+
 def current_status() -> dict[str, str]:
     """Return a snapshot of the specialist's contract status fields."""
     with _state_lock:
         state = _state
     return {
         "name": CONFIG["name"],
+        "display_name": resolve_display_name(CONFIG),
         "state": state,
         "model": CONFIG["model"],
     }

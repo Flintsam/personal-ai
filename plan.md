@@ -16,7 +16,7 @@ Each part is implemented on its own branch (`phase2-part1`, `phase2-part2`, ...)
   - `tests/test_contract.py`
   - `plan.md`
 - **Acceptance criteria:**
-  - Every `C:\dev\personal-ai` mention in `P1_plan.md` and `STATE.md` is replaced with `<project root>`, with `git grep -n "dev\\personal-ai"` returning no matches.
+  - Every old hardcoded Windows project path mention in `P1_plan.md` and `STATE.md` is replaced with `<project root>`, with `git grep -n "dev\\personal-ai"` returning no matches.
   - `.venv\Scripts\python.exe --version` succeeds (or `.venv` is recreated and `requirements.txt` reinstalled if broken).
   - `specialists/dummy/config.json` has `"display_name": "Dummy"`.
   - `specialists/dummy/server.py` defines `resolve_display_name(config: dict) -> str` (defaulting to `"name"` when `"display_name"` is missing, empty, or not a string) and includes `"display_name"` next to `"name"` in `/status` (and `/load`).
