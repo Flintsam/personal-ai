@@ -7,7 +7,7 @@
   - Part 3 (`phase1-part3`): `specialists/dummy/config.json` and `specialists/dummy/server.py`.
   - Part 4 (`phase1-part4`): `specialists.json` and `base/launcher.py`.
   - Part 5 (`phase1-part5` + `phase1-fixes`): `tests/test_contract.py`, `tests/test_launcher.py`, `tests/check_on_laptop.py`.
-- Phase 2 complete across 4 chained branches (awaiting review/merge):
+- Phase 2 complete across 4 chained branches (merged to main):
   - Part 1 (`phase2-part1`): `P1_plan.md`, Phase 2 `plan.md`, `<project root>` path cleanup, `.venv` check, specialist `display_name`.
   - Part 2 (`phase2-part2`): `shared/llm/` core (`errors.py`, `config.py`, `budget.py`, `client.py`), `requirements.txt` (`keyring==25.7.0`), `.gitignore` (`llm_config.json`, `usage.json`), `base/llm_config.json.example`.
   - Part 3 (`phase2-part3`): `shared/llm/untrusted.py` (`wrap_untrusted`), `shared/llm/fake.py` (`FakeLLM`), and offline `pytest` suites (`tests/test_llm_client.py`, `tests/test_llm_budget.py`, `tests/test_llm_untrusted.py`).
@@ -20,7 +20,7 @@
 - **`wrap_untrusted`:** Pass untrusted context items (`[{"type": "email", "text": "..."}]` or `[("email", "...")]`) to `wrap_untrusted(items)` to wrap them in per-call random-id `DATA` delimiters with neutralized internal markers.
 
 ## Next
-- Shourya to review/merge `phase2-part1` -> `phase2-part4` into `main`, run `pytest`, and optionally follow `docs/SETUP_OPENROUTER.md` to run `tests/check_llm_live.py`.
+- Shourya runs docs/SETUP_OPENROUTER.md, then tests/check_llm_live.py on the laptop.
 
 ## Known Issues
 - (a) If `logs/running.json` is lost and a specialist also ignores `/shutdown`, the launcher cannot force-kill it.
