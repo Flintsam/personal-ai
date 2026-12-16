@@ -173,7 +173,7 @@ def test_429_and_5xx_exhausted(
     ("exc_factory", "expected_exc"),
     [
         (lambda req: httpx.ReadTimeout("read timeout", request=req), LLMTimeout),
-        (lambda req: httpx.ConnectTimeout("connect timeout", request=req), LLMTimeout),
+        (lambda req: httpx.ConnectTimeout("connect timeout", request=req), LLMUnavailable),
         (lambda req: httpx.ConnectError("network down", request=req), LLMUnavailable),
     ],
 )

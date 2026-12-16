@@ -169,9 +169,11 @@ class LLMClient:
                 try:
                     response = http.post(url, json=payload, headers=headers)
                 except httpx.ConnectTimeout as exc:
+                    # A connect timeout means we never reached OpenRouter (blackholed or
+                    # very bad network), so report "unavailable" like any offline case.
                     latency = round(time.monotonic() - attempt_start, 4)
                     _LOGGER.warning("llm_connect_timeout model=%s latency_s=%.3f", primary_model, latency)
-                    raise LLMTimeout("Timed out connecting to OpenRouter") from exc
+                    raise LLMUnavailable("Timed out connecting to OpenRouter (network unavailable)") from exc
                 except httpx.TimeoutException as exc:
                     # Read timeouts reached the server and count toward OpenRouter's daily cap.
                     self._budget.record()

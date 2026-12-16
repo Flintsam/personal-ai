@@ -49,7 +49,7 @@ def main() -> int:
         # 1) Normal tiny request.
         client = LLMClient(live_config, temp_usage)
         try:
-            res1 = client.complete([{"role": "user", "content": "Reply with OK."}], max_tokens=16)
+            res1 = client.complete([{"role": "user", "content": "Reply with OK."}], max_tokens=64)
             real_requests = client.budget.used()
             report_lines.append(
                 f"[PASS] 1. Normal request | model={res1.model_used} | "
@@ -70,7 +70,7 @@ def main() -> int:
         )
         fb_client = LLMClient(fb_config, temp_usage)
         try:
-            res2 = fb_client.complete([{"role": "user", "content": "Reply with OK."}], max_tokens=16)
+            res2 = fb_client.complete([{"role": "user", "content": "Reply with OK."}], max_tokens=64)
             real_requests = fb_client.budget.used()
             status = "PASS" if res2.fallback_used else "FAIL"
             report_lines.append(
@@ -88,7 +88,7 @@ def main() -> int:
         # 3) Third request + budget counter verification + zero-network BudgetExceeded check.
         before_third = client.budget.used()
         try:
-            res3 = client.complete([{"role": "user", "content": "Reply with OK."}], max_tokens=16)
+            res3 = client.complete([{"role": "user", "content": "Reply with OK."}], max_tokens=64)
             real_requests = client.budget.used()
             count_ok = real_requests == before_third + 1
             status = "PASS" if count_ok else "FAIL"

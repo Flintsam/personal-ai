@@ -39,7 +39,7 @@ Edit `base/llm_config.json` if you want to change `"models"`, `"max_tokens"`, or
 
 ### Picking `:free` Models
 - Browse current free models at [https://openrouter.ai/collections/free-models](https://openrouter.ai/collections/free-models).
-- Free model IDs end with `:free`. Providers rotate or retire free models periodically, so keep 2–3 text chat models listed and leave `"openrouter/free"` as the last fallback entry (it automatically routes to an available free model).
+- Free model IDs end with `:free`. Providers rotate or retire free models periodically, so list 2 text chat models and leave `"openrouter/free"` as the last entry (it automatically routes to an available free model). Only the **first 3** entries are sent per request (`max_models_per_request`), so keep `"openrouter/free"` within the first 3. Prefer models that answer directly: some free models (for example GLM 5.3) have reasoning always on, which can use up a small `max_tokens` and return an empty reply.
 
 ---
 

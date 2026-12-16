@@ -1,9 +1,8 @@
 {
   "base_url": "https://openrouter.ai/api/v1",
   "models": [
-    "z-ai/glm-5.3:free",
-    "nvidia/nemotron-3.5-lightning:free",
-    "google/gemma-4-31b-it:free",
+    "meta/muse-ember-1.1:free",
+    "google/gemma-4-26b-a4b-it:free",
     "openrouter/free"
   ],
   "max_models_per_request": 3,
